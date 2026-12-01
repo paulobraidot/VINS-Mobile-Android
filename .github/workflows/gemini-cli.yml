@@ -63,7 +63,7 @@ jobs:
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: ${{ inputs.prompt }}
-          model: ${{ inputs.model }}
+          gemini_model: ${{ inputs.model }}
 
       - name: Create Pull Request with changes
         uses: peter-evans/create-pull-request@v6
