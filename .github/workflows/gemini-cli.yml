@@ -1,0 +1,62 @@
+name: Gemini CLI
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Prompt for Gemini CLI"
+        required: true
+        type: string
+      base:
+        description: "Pull Request base"
+        required: false
+        default: "master"
+        type: string
+      title:
+        description: "Pull Request title"
+        required: false
+        default: "Fix the bugs"
+        type: string
+      body:
+        description: "Pull Request body"
+        required: false
+        default: "Automated fix applied by Gemini CLI"
+        type: string
+      commit_message:
+        description: "Commit message"
+        required: false
+        default: "Fix the bugs"
+        type: string
+      branch:
+        description: "Pull Request branch"
+        required: false
+        default: "gemini-cli"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  edit-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base }}
+
+      - name: Run Gemini CLI
+        uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: ${{ inputs.prompt }}
+
+      - name: Create Pull Request with changes
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: ${{ inputs.commit_message }}
+          branch: ${{ inputs.branch }}
+          base: ${{ inputs.base }}
+          title: ${{ inputs.title }}
+          body: "${{ inputs.body }}"
