@@ -1,0 +1,78 @@
+name: OpenCode
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Prompt to modify the repository"
+        required: true
+        type: string
+      model:
+        description: "OpenRouter model"
+        required: false
+        default: "openrouter/openrouter/free"
+        type: choice
+        options:
+          - openrouter/openrouter/free
+          - openrouter/qwen/qwen3-coder:free
+          - openrouter/deepseek/deepseek-r1:free
+      base:
+        description: "Pull Request base"
+        required: false
+        default: "master"
+        type: string
+      title:
+        description: "Pull Request title"
+        required: false
+        default: "Fix the bugs"
+        type: string
+      body:
+        description: "Pull Request body"
+        required: false
+        default: "Automated edit by agent"
+        type: string
+      commit_message:
+        description: "Commit message"
+        required: false
+        default: "Fix the bugs"
+        type: string
+      branch:
+        description: "Pull Request branch"
+        required: false
+        default: "opencode"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.base }}
+
+      - name: Install OpenCode
+        run: curl -fsSL https://opencode.ai/install | bash
+
+      - name: Run OpenCode with OpenRouter
+        env:
+          PATH: /home/runner/.opencode/bin:${{ env.PATH }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_PERMISSION: '{"*":"allow"}'
+        run: |
+          opencode run \
+            -m "${{ inputs.model }}" \
+            "${{ inputs.prompt }}"
+
+      - name: Create Pull Request with changes
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: ${{ inputs.commit_message }}
+          branch: ${{ inputs.branch }}
+          base: ${{ inputs.base }}
+          title: ${{ inputs.title }}
+          body: "${{ inputs.body }}"
