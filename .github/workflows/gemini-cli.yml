@@ -7,6 +7,16 @@ on:
         description: "Prompt for Gemini CLI"
         required: true
         type: string
+      model:
+        description: "Gemini model"
+        required: false
+        default: "gemini-2.5-flash"
+        type: choice
+        options:
+          - gemini-2.5-flash
+          - gemini-2.5-pro
+          - gemini-3-flash-preview
+          - gemini-3-pro-preview
       base:
         description: "Pull Request base"
         required: false
@@ -53,6 +63,7 @@ jobs:
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: ${{ inputs.prompt }}
+          model: ${{ inputs.model }}
 
       - name: Create Pull Request with changes
         uses: peter-evans/create-pull-request@v6
