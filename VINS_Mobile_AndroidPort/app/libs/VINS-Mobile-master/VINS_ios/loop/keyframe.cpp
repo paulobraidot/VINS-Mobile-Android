@@ -60,8 +60,13 @@ void KeyFrame::rejectWithF(vector<cv::Point2f> &measurements_old,
 
 void KeyFrame::extractBrief(cv::Mat &image)
 {
-    BriefExtractor extractor(BRIEF_PATTERN_FILE);
-    extractor(image, measurements, keypoints, descriptors);
+    try {
+        BriefExtractor extractor(BRIEF_PATTERN_FILE);
+        extractor(image, measurements, keypoints, descriptors);
+    } catch (const std::string& e) {
+        printf("Failed to extract BRIEF descriptor: %s\n", e.c_str());
+        return;
+    }
     int start = keypoints.size() - measurements.size();
     for(int i = 0; i< measurements.size(); i++)
     {
